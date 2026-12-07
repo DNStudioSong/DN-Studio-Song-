@@ -1,9 +1,9 @@
 const orderNumber = '919879400109';
 const songs = [
+  [8, 'love', 'Couple Love song', '1:06', 'couple-love'],
+  [6, 'love', 'Couple love song 90s', '4:06', 'couple-love-90s'],
   [5, 'love', 'प्रेम गीत · १', '2:11'],
-  [6, 'love', 'प्रेम गीत · २', '4:06'],
   [7, 'love', 'प्रेम गीत · ३', '2:29'],
-  [8, 'love', 'प्रेम गीत · ४', '1:06'],
   [1, 'anniversary', 'हमारी सालगिरह का गीत', '5:28'],
   [2, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · १', '5:04'],
   [3, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · २', '4:59'],
@@ -67,22 +67,32 @@ function player(media, title, length) {
   refresh(); panel.append(play, seek, time);
   return panel;
 }
-for (const [id, group, title, duration] of songs) {
+for (const [id, group, title, duration, cover = group] of songs) {
   const row = node('article', 'track');
   row.dataset.category = group;
   const thumb = node('img', 'art');
-  thumb.src = 'assets/' + group + '.webp'; thumb.alt = ''; thumb.loading = 'lazy';
+  thumb.src = 'assets/' + cover + '.webp'; thumb.alt = ''; thumb.loading = 'lazy';
   const audio = node('audio');
   audio.hidden = true; audio.preload = 'none';
   audio.src = id ? 'assets/track-' + id + '.mp3' : 'assets/ringtone.mp3';
   const request = id ? 'नाम का गीत बनवाना है।' : 'नाम की रिंगटोन बनवानी है।';
   const message = 'नमस्ते DN Studio, मुझे अपने किसी ख़ास के ' + request + ' मुझे यह डेमो पसंद आया — ' + title + ' (' + duration + ')। कृपया कीमत और डिलीवरी का समय बताइए।';
-  const order = node('a', 'order', 'WhatsApp पर ' + (id ? 'ऐसा गीत' : 'ऐसी रिंगटोन') + ' बनवाएँ');
+  const order = node('a', 'order', 'WhatsApp पर ऑर्डर');
+  order.setAttribute('aria-label', 'WhatsApp पर ऑर्डर · ' + title);
   order.href = 'https://wa.me/' + orderNumber + '?text=' + encodeURIComponent(message);
   order.target = '_blank'; order.rel = 'noopener';
-  row.append(thumb, node('h3', '', title), audio, player(audio, title, duration), order);
+  const disc = node('div', 'disc');
+  disc.append(thumb);
+  audio.addEventListener('playing', () => row.classList.add('spinning'));
+  for (const event of ['pause', 'waiting', 'ended', 'emptied', 'error']) {
+    audio.addEventListener(event, () => row.classList.remove('spinning'));
+  }
+  row.append(node('h3', '', title), disc, audio, player(audio, title, duration), order);
   list.append(row);
 }
+const ringtoneCount = songs.filter(song => song[1] === 'ring').length;
+const collectionCount = number.format(songs.length - ringtoneCount) + ' गीत और ' +
+  number.format(ringtoneCount) + ' रिंगटोन';
 function filterSongs(scroll) {
   const group = filters.find(a => a.dataset.filter === location.hash.slice(1))?.dataset.filter || 'all';
   let count = 0;
@@ -95,7 +105,7 @@ function filterSongs(scroll) {
     if (f.dataset.filter === group) f.setAttribute('aria-current', 'true');
     else f.removeAttribute('aria-current');
   }
-  document.querySelector('#count').textContent = group === 'all' ? '९ गीत और १ रिंगटोन' : number.format(count) + ' डेमो';
+  document.querySelector('#count').textContent = group === 'all' ? collectionCount : number.format(count) + ' डेमो';
   if (scroll && (group !== 'all' || location.hash === '#songs')) document.querySelector('#songs').scrollIntoView();
 }
 window.addEventListener('hashchange', () => filterSongs(true));
