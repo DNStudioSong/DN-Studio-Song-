@@ -1,89 +1,123 @@
 const orderNumber = '919879400109';
-const groups = {
-  love: [[5,'प्रेम गीत · १','2:11'],[6,'प्रेम गीत · २','4:06'],[7,'प्रेम गीत · ३','2:29'],[8,'प्रेम गीत · ४','1:06']],
-  anniversary: [[1,'हमारी सालगिरह का गीत','5:28']],
-  birthday: [[2,'जीवनसाथी के लिए · १','5:04'],[3,'जीवनसाथी के लिए · २','4:59'],[4,'जीवनसाथी के लिए · ३','5:57'],[9,'बेटे के जन्मदिन का गीत','2:24']],
-  ring: [[0,'प्रेम गीत की रिंगटोन','0:25']]
-};
-const box = document.querySelector('#box');
-const giftButton = document.querySelector('#openGift');
-const film = document.querySelector('#filmDialog');
-const video = film.querySelector('video');
-const tracks = document.querySelector('#tracks');
-const letters = [...document.querySelectorAll('.letter')];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let active;
-let openTimer;
-function openBox() {
-  box.classList.add('opened');
-  box.setAttribute('aria-expanded','true');
-  box.setAttribute('aria-label','गीतों का संग्रह देखें');
-  giftButton.textContent = 'गीतों का संग्रह देखें';
-  clearTimeout(openTimer);
-  openTimer = setTimeout(() => {
-    letters[0].focus({preventScroll:true});
-    document.querySelector('#collection').scrollIntoView();
-  },reduced.matches ? 0 : 850);
+const songs = [
+  [5, 'love', 'प्रेम गीत · १', '2:11'],
+  [6, 'love', 'प्रेम गीत · २', '4:06'],
+  [7, 'love', 'प्रेम गीत · ३', '2:29'],
+  [8, 'love', 'प्रेम गीत · ४', '1:06'],
+  [1, 'anniversary', 'हमारी सालगिरह का गीत', '5:28'],
+  [2, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · १', '5:04'],
+  [3, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · २', '4:59'],
+  [4, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · ३', '5:57'],
+  [9, 'birthday', 'बेटे के जन्मदिन का गीत', '2:24'],
+  [0, 'ring', 'प्रेम गीत की रिंगटोन', '0:25']
+];
+const list = document.querySelector('#tracks');
+const notice = document.querySelector('#notice');
+const dialog = document.querySelector('#filmDialog');
+const video = dialog.querySelector('video');
+const filters = [...document.querySelectorAll('[data-filter]')];
+const number = new Intl.NumberFormat('hi-IN-u-nu-deva');
+let active = null;
+function node(tag, className, content) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (content) el.textContent = content;
+  return el;
 }
-giftButton.addEventListener('click',openBox);
-box.addEventListener('click',openBox);
-box.addEventListener('pointermove',event => {
-  if(reduced.matches || event.pointerType === 'touch') return;
-  const r = box.getBoundingClientRect();
-  box.style.setProperty('--turn',((event.clientX-r.left)/r.width-.5)*7+'deg');
-  box.style.setProperty('--tilt',(.5-(event.clientY-r.top)/r.height)*6+'deg');
-});
-box.addEventListener('pointerleave',() => {
-  box.style.removeProperty('--turn'); box.style.removeProperty('--tilt');
-});
-function showLetter(letter, playFirst=false) {
-  if(active) active.pause();
-  const key = letter.dataset.group;
-  const items = groups[key];
-  for(const item of letters) item.setAttribute('aria-pressed',String(item === letter));
-  document.querySelector('#groupTitle').textContent = letter.innerText;
-  document.querySelector('#count').textContent = new Intl.NumberFormat('hi-IN-u-nu-deva').format(items.length)+' डेमो';
-  document.querySelector('#notice').textContent = '';
-  tracks.replaceChildren();
-  for(const [id,title,duration] of items) {
-    const row = document.createElement('article');
-    row.className = 'track';
-    const label = document.createElement('div');
-    const heading = document.createElement('b'); heading.textContent = title;
-    const time = document.createElement('small'); time.textContent = duration;
-    label.append(heading,time);
-    const audio = document.createElement('audio');
-    audio.controls = true; audio.preload = 'none'; audio.setAttribute('aria-label',title);
-    audio.src = id ? 'assets/track-'+id+'.mp3' : 'assets/ringtone.mp3';
-    audio.addEventListener('play',() => {
-      if(active && active !== audio) active.pause();
-      active = audio; video.pause();
-    });
-    audio.addEventListener('error',() => {
-      document.querySelector('#notice').textContent = 'गीत लोड नहीं हो पाया। कृपया पेज दोबारा खोलें।';
-    });
-    row.append(label,audio);
-    if(orderNumber) {
-      const order = document.createElement('a'); order.className='order';
-      const itemType = id ? 'गीत' : 'रिंगटोन';
-      const message = 'नमस्ते DN Studio, मुझे अपने किसी खास के नाम का '+itemType+' बनवाना है। मुझे यह डेमो पसंद आया — '+title+' ('+duration+')। कृपया कीमत और डिलीवरी का समय बताइए।';
-      order.href='https://wa.me/'+orderNumber+'?text='+encodeURIComponent(message);
-      order.target='_blank'; order.rel='noopener';
-      order.textContent='WhatsApp पर ऐसा '+(id?'गीत':'रिंगटोन')+' बनवाएँ'; row.append(order);
-    }
-    tracks.append(row);
-  }
-  if(playFirst) {
-    document.querySelector('#songs').focus({preventScroll:true});
-    document.querySelector('#songs').scrollIntoView({block:'start'});
-    tracks.querySelector('audio').play().catch(() => {});
-  }
+function clock(seconds) {
+  const s = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
-for(const letter of letters) letter.addEventListener('click',() => showLetter(letter,true));
-showLetter(letters[0]);
-document.querySelector('#watch').addEventListener('click',() => {
-  if(active) active.pause();
-  film.showModal(); video.currentTime=0; video.play().catch(() => {});
+function player(media, title, length) {
+  const panel = node('div', 'play-panel');
+  const play = node('button', '', '▶︎');
+  const seek = node('input');
+  const time = node('output');
+  play.type = 'button';
+  seek.type = 'range';
+  seek.min = 0; seek.max = 100; seek.step = .1; seek.value = 0;
+  seek.setAttribute('aria-label', title + ' में आगे या पीछे जाएँ');
+  time.setAttribute('aria-live', 'off');
+  media.controls = false;
+  media.setAttribute('controlslist', 'nodownload');
+  media.addEventListener('contextmenu', event => event.preventDefault());
+  function refresh() {
+    play.dataset.playing = String(!media.paused);
+    play.setAttribute('aria-label', (media.paused ? 'चलाएँ' : 'रोकें') + ' · ' + title);
+    const elapsed = clock(media.currentTime);
+    const total = Number.isFinite(media.duration) ? clock(media.duration) : length;
+    time.textContent = total ? elapsed + ' / ' + total : elapsed;
+    if (media.duration > 0) seek.value = 100 * media.currentTime / media.duration;
+    seek.setAttribute('aria-valuetext', time.textContent);
+  }
+  media.addEventListener('play', () => {
+    if (active && active !== media) active.pause();
+    active = media; notice.textContent = '';
+  });
+  media.addEventListener('error', () => { notice.textContent = 'ऑडियो या वीडियो लोड नहीं हो पाया। कृपया फिर से चलाएँ।'; });
+  play.addEventListener('click', () => {
+    if (!media.paused) { media.pause(); return; }
+    if (media.error) media.load();
+    media.play().catch(() => { notice.textContent = 'चलाने के लिए कृपया फिर से टैप करें।'; });
+  });
+  seek.addEventListener('input', () => {
+    if (media.duration > 0) media.currentTime = media.duration * Number(seek.value) / 100;
+  });
+  ['timeupdate','loadedmetadata','pause','play','ended'].forEach(e => media.addEventListener(e, refresh));
+  refresh(); panel.append(play, seek, time);
+  return panel;
+}
+for (const [id, group, title, duration] of songs) {
+  const row = node('article', 'track');
+  row.dataset.category = group;
+  const thumb = node('img', 'art');
+  thumb.src = 'assets/' + group + '.webp'; thumb.alt = ''; thumb.loading = 'lazy';
+  const audio = node('audio');
+  audio.hidden = true; audio.preload = 'none';
+  audio.src = id ? 'assets/track-' + id + '.mp3' : 'assets/ringtone.mp3';
+  const request = id ? 'नाम का गीत बनवाना है।' : 'नाम की रिंगटोन बनवानी है।';
+  const message = 'नमस्ते DN Studio, मुझे अपने किसी ख़ास के ' + request + ' मुझे यह डेमो पसंद आया — ' + title + ' (' + duration + ')। कृपया कीमत और डिलीवरी का समय बताइए।';
+  const order = node('a', 'order', 'WhatsApp पर ' + (id ? 'ऐसा गीत' : 'ऐसी रिंगटोन') + ' बनवाएँ');
+  order.href = 'https://wa.me/' + orderNumber + '?text=' + encodeURIComponent(message);
+  order.target = '_blank'; order.rel = 'noopener';
+  row.append(thumb, node('h3', '', title), audio, player(audio, title, duration), order);
+  list.append(row);
+}
+function filterSongs(scroll) {
+  const group = filters.find(a => a.dataset.filter === location.hash.slice(1))?.dataset.filter || 'all';
+  let count = 0;
+  for (const row of list.children) {
+    row.hidden = group !== 'all' && row.dataset.category !== group;
+    if (row.hidden) row.querySelector('audio').pause();
+    else count++;
+  }
+  for (const f of filters) {
+    if (f.dataset.filter === group) f.setAttribute('aria-current', 'true');
+    else f.removeAttribute('aria-current');
+  }
+  document.querySelector('#count').textContent = group === 'all' ? '९ गीत और १ रिंगटोन' : number.format(count) + ' डेमो';
+  if (scroll && (group !== 'all' || location.hash === '#songs')) document.querySelector('#songs').scrollIntoView();
+}
+window.addEventListener('hashchange', () => filterSongs(true));
+filterSongs(Boolean(location.hash));
+video.after(player(video, 'संगीत बॉक्स की झलक', ''));
+document.querySelector('#watch').addEventListener('click', () => {
+  if (active) active.pause();
+  dialog.showModal(); video.currentTime = 0; video.play().catch(() => {});
 });
-document.querySelector('#closeFilm').addEventListener('click',() => film.close());
-film.addEventListener('close',() => video.pause());
+document.querySelector('#closeFilm').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => video.pause());
+const showcase = document.querySelector('#case');
+const motionButton = document.querySelector('#motion');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+function setMotion(paused) {
+  showcase.classList.toggle('fallback-paused', paused);
+  showcase.dataset.paused = String(paused);
+  motionButton.setAttribute('aria-pressed',String(paused));
+  motionButton.firstElementChild.textContent = paused ? '▷' : 'Ⅱ';
+  motionButton.lastChild.textContent = paused ? ' गति चलाएँ' : ' गति रोकें';
+  showcase.dispatchEvent(new Event('motionchange'));
+}
+setMotion(motionPreference.matches);
+motionButton.addEventListener('click', () => setMotion(showcase.dataset.paused !== 'true'));
+motionPreference.addEventListener('change', () => setMotion(motionPreference.matches));

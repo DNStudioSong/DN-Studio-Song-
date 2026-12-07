@@ -1,35 +1,29 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#211410"><meta name="description" content="DN Studio में अपनों के नाम का गीत सुनें और बनवाएँ। प्यार, सालगिरह, जन्मदिन और रिंगटोन का संगीत संग्रह।">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102c29">
+<meta name="description" content="DN Studio में प्यार, सालगिरह और जन्मदिन के लिए नाम वाले गीत सुनें। अपना पसंदीदा डेमो चुनें और WhatsApp पर उसी तरह का गीत बनवाएँ।">
 <title>DN Studio | आपके नाम का संगीत बॉक्स</title>
-<link rel="stylesheet" href="studio.css"><script src="studio.js" defer></script>
+<link rel="stylesheet" href="studio.css?v=walnut7">
+<script src="studio.js?v=walnut7" defer></script>
+<script type="module" src="music-box.js?v=walnut7"></script>
 </head>
 <body>
-<header><div class="wrap bar"><a class="brand" href="#top" lang="en"><i aria-hidden="true">✦</i> DN <em>Studio</em></a><a class="navlink" href="#collection">गीतों का संग्रह <span aria-hidden="true">♫</span></a></div></header>
-<main id="top">
-<section class="hero"><div class="wrap stage">
-<div class="intro"><p class="eyebrow">आपके नाम का संगीत बॉक्स</p>
-<h1>उनका नाम।<br><em>आपका गीत।</em></h1>
-<p class="lead">जिसे आप सबसे अच्छा जानते हैं, उसके लिए एक ऐसा गीत जिसमें आपकी कहानी हो।</p>
-<div class="actions"><button type="button" id="openGift" class="primary">संगीत बॉक्स खोलें</button><a href="#collection">डेमो सुनें</a></div>
-</div>
-<div class="exhibit"><button type="button" id="box" class="box" aria-label="संगीत बॉक्स खोलें" aria-expanded="false"><span class="scene"><img class="open-photo" src="assets/open.webp" alt="मखमल में रखी चिट्ठियाँ और पीतल की संगीत मशीन"><img class="closed-photo" src="assets/closed.webp" alt=""><img class="lid" src="assets/closed.webp" alt=""></span></button>
-<button class="film" type="button" id="watch"><span aria-hidden="true">▷</span> एक झलक देखें</button>
-</div>
-</div></section>
-<section class="shelf" id="collection"><div class="wrap">
-<div class="section-title"><div><p class="eyebrow">गीतों का संग्रह</p><h2>किसके लिए है ये गीत?</h2></div><p>एक चिट्ठी चुनें और गीत सुनें।</p></div>
-<div class="letters" aria-label="गीत का अवसर">
-<button class="letter" data-group="love" aria-pressed="true"><img src="assets/love.webp" alt=""><span>मेरे प्यार के लिए</span></button>
-<button class="letter" data-group="anniversary" aria-pressed="false"><img src="assets/anniversary.webp" alt=""><span>हमारी सालगिरह</span></button>
-<button class="letter" data-group="birthday" aria-pressed="false"><img src="assets/birthday.webp" alt=""><span>जन्मदिन की भेंट</span></button>
-<button class="letter" data-group="ring" aria-pressed="false"><img src="assets/ring.webp" alt=""><span>नाम की रिंगटोन</span></button>
-</div>
-<section id="songs" aria-labelledby="groupTitle" tabindex="-1"><div class="songheading"><h3 id="groupTitle">मेरे प्यार के लिए</h3><span id="count"></span></div><div id="tracks"></div><p id="notice" role="status"></p></section>
-</div></section>
+<header id="top"><div class="wrap bar"><a class="brand" href="#top" aria-label="DN Studio होम"><span class="brand-seal" aria-hidden="true">D</span><span lang="en">DN <i>Studio</i></span></a><nav><a href="#songs" data-show-all>डेमो सुनें <span aria-hidden="true">↗</span></a></nav></div></header>
+<main>
+<section class="hero" aria-labelledby="hero-title"><div class="wrap stage">
+<div class="intro"><h1 id="hero-title">उनका नाम<span>।</span><br><em>आपका गीत।</em></h1><p>अपने किसी ख़ास के लिए, उनकी कहानी और उनके नाम से बना एक गीत।</p>
+<div class="actions"><a href="#songs" class="primary" data-show-all><span aria-hidden="true">▶︎</span> सभी डेमो सुनें</a><button type="button" id="watch" class="film-link"><span aria-hidden="true">▷</span> झलक देखें</button></div></div>
+<div class="exhibit"><div id="case" role="img" aria-label="अखरोट की लकड़ी का संगीत बॉक्स। ढक्कन खुलता है और भीतर सुनहरा सिलिंडर, दाँतेदार कंघी और मुहर लगी चिट्ठी दिखाई देते हैं।">
+<div class="photo-backup" aria-hidden="true"><img src="assets/open.webp" alt="" fetchpriority="high"><img class="shut" src="assets/closed.webp" alt=""></div></div>
+<button id="motion" class="motion" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span> गति रोकें</button></div></div></section>
+<section id="songs" class="shelf" aria-labelledby="groupTitle" tabindex="-1"><div class="wrap">
+<div class="collection-top"><div><p class="collection-kicker"><span></span> गीतों का संग्रह</p><h2 id="groupTitle">अपना डेमो चुनें</h2></div><p id="count">९ गीत और १ रिंगटोन</p></div>
+<nav class="filters" aria-label="अवसर के अनुसार गीत"><a class="filter" href="#songs" data-filter="all" aria-current="true">सभी</a><a class="filter" href="#love" data-filter="love">प्यार</a><a class="filter" href="#anniversary" data-filter="anniversary">सालगिरह</a><a class="filter" href="#birthday" data-filter="birthday">जन्मदिन</a><a class="filter" href="#ring" data-filter="ring">रिंगटोन</a></nav>
+<div id="tracks"></div><p id="notice" role="status"></p></div></section>
 </main>
-<footer><div class="wrap bar"><span class="brand" lang="en">DN <em>Studio</em></span><a href="#top">ऊपर जाएँ</a></div></footer>
-<dialog id="filmDialog"><button type="button" id="closeFilm">बंद करें ×</button><video controls playsinline preload="none" poster="assets/open.webp" aria-label="संगीत बॉक्स की झलक" src="assets/film.mp4"></video></dialog>
+<footer><div class="wrap bar"><a class="brand" href="#top" lang="en">DN <i>Studio</i></a><a href="#top">ऊपर जाएँ ↑</a></div></footer>
+<dialog id="filmDialog" aria-label="संगीत बॉक्स की झलक"><div class="film-head"><span>संगीत बॉक्स की झलक</span><button type="button" id="closeFilm" aria-label="झलक बंद करें">×</button></div><video playsinline controlslist="nodownload" preload="none" poster="assets/open.webp" aria-label="संगीत बॉक्स की झलक" src="assets/film.mp4"></video></dialog>
 </body></html>
