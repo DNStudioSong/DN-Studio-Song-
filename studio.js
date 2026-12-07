@@ -2,7 +2,7 @@ const orderNumber = '919879400109';
 const songs = [
   ["Couple Love song", "love", "couple-love.mp3", "1:06", "सुनहरी धूप में साथ मुस्कुराता जोड़ा"],
   ["Couple love song 90s", "love", "couple-love-90s.mp3", "4:06", "बारिश में एक छतरी के नीचे खड़ा जोड़ा"],
-  ["Son Birthday Wish", "birthday", "son-birthday.mp3", "3:45", "जन्मदिन के केक के पास पिता और बेटा"],
+  ["Son Birthday Wish", "birthday", "son-birthday.mp3?v=8d7f7d3", "2:24", "जन्मदिन के केक के पास पिता और बेटा"],
   ["Friend Birthday Wish", "birthday", "friend-birthday.mp3", "1:17", "केक के साथ जन्मदिन मनाते दो दोस्त"],
   ["Aniversary Song", "anniversary", "anniversary-new.mp3", "4:53", "मोमबत्ती की रोशनी में साथ बैठा विवाहित जोड़ा"],
   ["Aniversary Song 90s", "anniversary", "anniversary-retro.mp3", "6:22", "पुराना फ़ोटो ऐल्बम देखता जोड़ा"],
@@ -73,7 +73,7 @@ for (const [title, group, file, duration, description] of songs) {
   const row = node('article', 'track');
   row.dataset.category = group;
   const thumb = node('img', 'art');
-  thumb.src = 'assets/' + file.replace(/\.[^.]+$/, '.webp');
+  thumb.src = 'assets/' + file.split('?')[0].replace(/\.[^.]+$/, '.webp');
   thumb.alt = description;
   thumb.width = 516; thumb.height = 516; thumb.loading = 'lazy';
   const audio = node('audio');
