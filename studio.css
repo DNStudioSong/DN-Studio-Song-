@@ -30,7 +30,7 @@ dialog{width:min(90vw,480px);padding:12px;border:1px solid #b0966c;border-radius
   padding:clamp(10px, 2.4vw, 30px);
   border:1px solid #d9c9ae;
   border-radius:12px;
-  background:radial-gradient(ellipse at 50% 37%, #ecdfc6, #fffaf0 72%);
+  background:radial-gradient(ellipse at 50% 37%, var(--jacket-tint, #ecdfc6), #fffaf0 75%);
   box-shadow:0 3px 0 -1px #e6d8c1, 0 6px 20px #6546200b;
 }
 .track h3 {
@@ -91,3 +91,9 @@ dialog{width:min(90vw,480px);padding:12px;border:1px solid #b0966c;border-radius
 }
 .track .order:hover {background:#dae8d3; color:#193b2e}
 @media (prefers-reduced-motion:reduce) {.disc .art {animation:none}}
+
+.track[data-category="birthday"] {--jacket-tint:#e2e7cd}
+.track[data-category="anniversary"], .track[data-category="engagement"] {--jacket-tint:#efdbd1}
+.track[data-category="family"] {--jacket-tint:#dbe7da}
+.track[data-category="ring"], .track[data-category="attitude"] {--jacket-tint:#dedde5}
+.track.spinning .disc {box-shadow:0 7px 14px #3a2b1d3d, 0 0 0 3px #c7a35c}

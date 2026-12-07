@@ -1,15 +1,17 @@
 const orderNumber = '919879400109';
 const songs = [
-  [8, 'love', 'Couple Love song', '1:06', 'couple-love'],
-  [6, 'love', 'Couple love song 90s', '4:06', 'couple-love-90s'],
-  [5, 'love', 'प्रेम गीत · १', '2:11'],
-  [7, 'love', 'प्रेम गीत · ३', '2:29'],
-  [1, 'anniversary', 'हमारी सालगिरह का गीत', '5:28'],
-  [2, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · १', '5:04'],
-  [3, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · २', '4:59'],
-  [4, 'birthday', 'जीवनसाथी के जन्मदिन का गीत · ३', '5:57'],
-  [9, 'birthday', 'बेटे के जन्मदिन का गीत', '2:24'],
-  [0, 'ring', 'प्रेम गीत की रिंगटोन', '0:25']
+  ["Couple Love song", "love", "couple-love.mp3", "1:06", "सुनहरी धूप में साथ मुस्कुराता जोड़ा"],
+  ["Couple love song 90s", "love", "couple-love-90s.mp3", "4:06", "बारिश में एक छतरी के नीचे खड़ा जोड़ा"],
+  ["Son Birthday Wish", "birthday", "son-birthday.mp3", "3:45", "जन्मदिन के केक के पास पिता और बेटा"],
+  ["Friend Birthday Wish", "birthday", "friend-birthday.mp3", "1:17", "केक के साथ जन्मदिन मनाते दो दोस्त"],
+  ["Aniversary Song", "anniversary", "anniversary-new.mp3", "4:53", "मोमबत्ती की रोशनी में साथ बैठा विवाहित जोड़ा"],
+  ["Aniversary Song 90s", "anniversary", "anniversary-retro.mp3", "6:22", "पुराना फ़ोटो ऐल्बम देखता जोड़ा"],
+  ["Wedding song", "wedding", "wedding-entry.m4a", "1:43", "फूलों के बीच शादी में प्रवेश करते दूल्हा-दुल्हन"],
+  ["Sagai song", "engagement", "sagai.m4a", "3:15", "सगाई की अंगूठी पहनाते हुए हाथ"],
+  ["Family song", "family", "family-portrait.mp3", "3:04", "बगीचे में बच्चों के साथ हँसता परिवार"],
+  ["Family song", "family", "family-home.m4a", "2:40", "रसोई में दादी के साथ रोटी बेलती पोती"],
+  ["Love couple ringtone", "ring", "love-ringtone.mp3", "0:33", "मखमल पर रखे ईयरफ़ोन और चमेली के फूल"],
+  ["Attitude Style Song", "attitude", "attitude.m4a", "1:11", "धूप में चश्मा पहने युवक का चित्र"]
 ];
 const list = document.querySelector('#tracks');
 const notice = document.querySelector('#notice');
@@ -45,7 +47,7 @@ function player(media, title, length) {
     play.dataset.playing = String(!media.paused);
     play.setAttribute('aria-label', (media.paused ? 'चलाएँ' : 'रोकें') + ' · ' + title);
     const elapsed = clock(media.currentTime);
-    const total = Number.isFinite(media.duration) ? clock(media.duration) : length;
+    const total = Number.isFinite(media.duration) ? clock(Math.round(media.duration)) : length;
     time.textContent = total ? elapsed + ' / ' + total : elapsed;
     if (media.duration > 0) seek.value = 100 * media.currentTime / media.duration;
     seek.setAttribute('aria-valuetext', time.textContent);
@@ -67,18 +69,20 @@ function player(media, title, length) {
   refresh(); panel.append(play, seek, time);
   return panel;
 }
-for (const [id, group, title, duration, cover = group] of songs) {
+for (const [title, group, file, duration, description] of songs) {
   const row = node('article', 'track');
   row.dataset.category = group;
   const thumb = node('img', 'art');
-  thumb.src = 'assets/' + cover + '.webp'; thumb.alt = ''; thumb.loading = 'lazy';
+  thumb.src = 'assets/' + file.replace(/\.[^.]+$/, '.webp');
+  thumb.alt = description;
+  thumb.width = 516; thumb.height = 516; thumb.loading = 'lazy';
   const audio = node('audio');
   audio.hidden = true; audio.preload = 'none';
-  audio.src = id ? 'assets/track-' + id + '.mp3' : 'assets/ringtone.mp3';
-  const request = id ? 'नाम का गीत बनवाना है।' : 'नाम की रिंगटोन बनवानी है।';
+  audio.src = 'audio/' + file;
+  const request = group === 'ring' ? 'नाम की रिंगटोन बनवानी है।' : 'नाम का गीत बनवाना है।';
   const message = 'नमस्ते DN Studio, मुझे अपने किसी ख़ास के ' + request + ' मुझे यह डेमो पसंद आया — ' + title + ' (' + duration + ')। कृपया कीमत और डिलीवरी का समय बताइए।';
   const order = node('a', 'order', 'WhatsApp पर ऑर्डर');
-  order.setAttribute('aria-label', 'WhatsApp पर ऑर्डर · ' + title);
+  order.setAttribute('aria-label', 'WhatsApp पर ऑर्डर · ' + title + ' (' + duration + ')');
   order.href = 'https://wa.me/' + orderNumber + '?text=' + encodeURIComponent(message);
   order.target = '_blank'; order.rel = 'noopener';
   const disc = node('div', 'disc');
