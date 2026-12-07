@@ -1,4 +1,4 @@
-const orderNumber = '';
+const orderNumber = '919879400109';
 const groups = {
   love: [[5,'प्रेम गीत · १','2:11'],[6,'प्रेम गीत · २','4:06'],[7,'प्रेम गीत · ३','2:29'],[8,'प्रेम गीत · ४','1:06']],
   anniversary: [[1,'हमारी सालगिरह का गीत','5:28']],
@@ -65,7 +65,8 @@ function showLetter(letter, playFirst=false) {
     row.append(label,audio);
     if(orderNumber) {
       const order = document.createElement('a'); order.className='order';
-      const message = 'नमस्ते DN Studio, मुझे अपने अपनों के नाम का गाना बनवाना है। कृपया कीमत और जानकारी बताइए। मुझे यह डेमो पसंद आया — '+title+' ('+duration+')।';
+      const itemType = id ? 'गीत' : 'रिंगटोन';
+      const message = 'नमस्ते DN Studio, मुझे अपने किसी खास के नाम का '+itemType+' बनवाना है। मुझे यह डेमो पसंद आया — '+title+' ('+duration+')। कृपया कीमत और डिलीवरी का समय बताइए।';
       order.href='https://wa.me/'+orderNumber+'?text='+encodeURIComponent(message);
       order.target='_blank'; order.rel='noopener';
       order.textContent='WhatsApp पर ऐसा '+(id?'गीत':'रिंगटोन')+' बनवाएँ'; row.append(order);
